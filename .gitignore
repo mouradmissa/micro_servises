@@ -1,0 +1,43 @@
+# Maven
+**/target/
+**/pom.xml.tag
+**/pom.xml.releaseBackup
+**/release.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.npm/
+
+# Environnement & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Bases H2 locales / runtime
+**/data/*.mv.db
+**/data/*.trace.db
+**/data/*.lock.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Keycloak données dev (garder conf / binaires si versionnés)
+projetMicroteamuser/keycloak/data/
