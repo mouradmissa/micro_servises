@@ -307,7 +307,7 @@ The application is ready for deployment to:
 - **AWS** (EC2, ECS, Lambda)
 - **Google Cloud** (App Engine, Cloud Run)
 - **Azure** (App Service, Container Instances)
-- **Self-hosted** (Docker, VPS)
+- **Self-hosted** (VPS)
 
 ### Deployment Checklist
 - ✅ TypeScript builds without errors

@@ -1,0 +1,22 @@
+{
+  "name": "connection-mss",
+  "private": true,
+  "description": "Workspace npm + deps Tailwind a la racine (Turbopack resout @import tailwindcss depuis connection_mss/).",
+  "workspaces": [
+    "Front"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w Front",
+    "build": "npm run build -w Front",
+    "lint": "npm run lint -w Front"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.2.0",
+    "nanoid": "^5.1.0",
+    "picocolors": "^1.1.1",
+    "postcss": "^8.5",
+    "source-map-js": "^1.2.1",
+    "tailwindcss": "^4.2.0",
+    "tw-animate-css": "1.3.3"
+  }
+}

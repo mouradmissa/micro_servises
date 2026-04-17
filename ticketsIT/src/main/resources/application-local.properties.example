@@ -1,0 +1,9 @@
+# Copier vers application-local.properties (gitignore) — ne jamais committer de vraies clés.
+#
+# PowerShell avant mvn spring-boot:run :
+#   $env:HF_API_TOKEN="hf_..."
+#   $env:GOOGLE_API_KEY="..."
+#
+# Hugging Face : https://huggingface.co/settings/tokens
+HF_API_TOKEN=remplacer-par-votre-token-hf
+GOOGLE_API_KEY=remplacer-par-votre-cle-google

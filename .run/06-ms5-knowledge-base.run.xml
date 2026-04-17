@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="06-ms5-knowledge-base" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" />
+    <module name="ms5-knowledge-base" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.ticketflow.ms5_knowledge_base.Ms5KnowledgeBaseApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -9,18 +9,20 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>connection-mss</name>
-    <description>Agrégateur Maven — stack Eureka, Config, Gateway, Tickets IT, Users-Teams (import IntelliJ / build reactor)</description>
+    <description>Stack microservices — modules a la racine (SerEureka, config-server, tickets, user_tems, gateway, MS5)</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
-    <!-- Ordre implicite du reactor Maven : liste alignée sur le démarrage runtime (Eureka → Config → MS → Gateway). -->
+    <!-- Apres migration : remplacer projetMicroteamuser/user_tems par user_tems si deplace (voir migrate-layout.ps1). -->
     <modules>
-        <module>ProjetMicro/SerEureka</module>
-        <module>ProjetMicro/config-server</module>
-        <module>ProjetMicro/ticketsIT</module>
+        <module>SerEureka</module>
+        <module>config-server</module>
+        <module>ticketsIT</module>
         <module>projetMicroteamuser/user_tems</module>
-        <module>ProjetMicro/gateway-service</module>
+        <module>gateway-service</module>
+        <module>MS-5-main</module>
+        <module>contrat_client</module>
     </modules>
 </project>

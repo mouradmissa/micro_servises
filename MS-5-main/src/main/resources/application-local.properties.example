@@ -1,0 +1,3 @@
+# Copiez ce fichier vers application-local.properties (même dossier) et renseignez la clé.
+# application-local.properties est ignoré par Git.
+huggingface.api.key=

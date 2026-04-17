@@ -5,7 +5,7 @@ Service **Spring Boot** : API **utilisateurs**, **équipes** et opérations lié
 ## Rôle
 
 - Exposer les ressources sous **`/users`**, **`/teams`**, **`/teams/ops`** (ex. mise à jour de statut ticket côté ops).
-- Nom d’application Eureka : **`USERS-TEAMS-SERVICE`** — doit correspondre au `lb://USERS-TEAMS-SERVICE` de la **gateway** dans `ProjetMicro`.
+- Nom d’application Eureka : **`USERS-TEAMS-SERVICE`** — doit correspondre au `lb://USERS-TEAMS-SERVICE` de la **gateway** (`gateway-service` à la racine).
 
 ## Configuration
 
@@ -16,7 +16,7 @@ Service **Spring Boot** : API **utilisateurs**, **équipes** et opérations lié
 | Base de données | H2 en mémoire (`userteamsdb`) — voir commentaires dans `application.properties` pour une variante fichier |
 | Console H2 | `/h2-console` |
 | Eureka | `http://localhost:8761/eureka/` |
-| Config Server | `optional:configserver:http://localhost:8889` (aligné sur **ProjetMicro/config-server**) |
+| Config Server | `optional:configserver:http://localhost:8889` (fichier **`config-server`** à la racine) |
 | Issuer JWT | `http://localhost:8180/realms/JobBoardKeycloack` |
 
 Fichier : `src/main/resources/application.properties`.
@@ -42,7 +42,7 @@ cd projetMicroteamuser\user_tems
 
 Accès direct : **http://localhost:8082/users**, **http://localhost:8082/teams**
 
-Via la gateway (`ProjetMicro`) : **http://localhost:8888/api/users**, **http://localhost:8888/api/teams**, etc.
+Via la gateway : **http://localhost:8888/api/users**, **http://localhost:8888/api/teams**, etc.
 
 ## Voir aussi
 

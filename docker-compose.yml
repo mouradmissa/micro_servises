@@ -1,0 +1,224 @@
+# Stack alignee sur scripts/start-all.ps1 (memes ports que le local).
+# Keycloak : lance sur l'hote (ex. keycloak\bin\kc.bat start-dev --http-port=8180), PAS dans Docker.
+# Les conteneurs joignent Keycloak via host.docker.internal:8180 (Docker Desktop Windows/Mac).
+# Sous Linux (Docker Engine) : si host.docker.internal est absent, ajouter par service :
+#   extra_hosts: [ "host.docker.internal:host-gateway" ]
+#
+# Hub : definir DOCKER_HUB_USER + IMAGE_TAG, puis : docker compose build && docker compose push
+#
+# Secrets Docker : copier .env.docker.example vers .env.docker (racine) et renseigner KEYCLOAK_CLIENT_SECRET.
+# Le service front charge .env.docker (obligatoire pour le token Keycloak en conteneur — .env.local est ignore par Docker).
+
+name: ticketflow
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ticketflow-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ms4_db
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 35
+      start_period: 30s
+
+  mongo:
+    image: mongo:7
+    container_name: ticketflow-mongo
+    ports:
+      - "27017:27017"
+
+  eureka-server:
+    build: ./SerEureka
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/sereureka:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-eureka
+    ports:
+      - "8761:8761"
+    environment:
+      SERVER_PORT: "8761"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8761/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 45s
+
+  config-server:
+    build: ./config-server
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/config-server:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-config
+    ports:
+      - "8889:8889"
+    environment:
+      SERVER_PORT: "8889"
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8889/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 60s
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  ticketsit:
+    build: ./ticketsIT
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/ticketsit:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-tickets
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: "8081"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+
+  users-teams:
+    build: ./projetMicroteamuser/user_tems
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/users-teams:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-users
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: "8082"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+
+  sla-service:
+    build: ./MS3/MS3
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/sla-service:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-sla
+    ports:
+      - "8084:8084"
+    environment:
+      SERVER_PORT: "8084"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+
+  ms5-knowledge-base:
+    build: ./MS-5-main
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/ms5-knowledge-base:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-ms5
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: "8085"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/ms5db
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+
+  contrat-client:
+    build: ./contrat_client
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/contrat-client:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-contrat
+    ports:
+      - "8086:8086"
+    environment:
+      SERVER_PORT: "8086"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ms4_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+
+  gateway:
+    build: ./gateway-service
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/gateway-service:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-gateway
+    ports:
+      - "8888:8888"
+    environment:
+      SERVER_PORT: "8888"
+      SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8889
+      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      MS5_ARTICLES_URI: http://ms5-knowledge-base:8085
+      SLA_URI: http://sla-service:8084
+      CONTRAT_URI: http://contrat-client:8086
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/JobBoardKeycloack
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://host.docker.internal:8180/realms/JobBoardKeycloack/protocol/openid-connect/certs
+    depends_on:
+      config-server:
+        condition: service_healthy
+      ticketsit:
+        condition: service_started
+      users-teams:
+        condition: service_started
+      sla-service:
+        condition: service_started
+      ms5-knowledge-base:
+        condition: service_started
+      contrat-client:
+        condition: service_started
+      tiknotif:
+        condition: service_started
+
+  tiknotif:
+    build: ./tiknotif
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/tiknotif:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-tiknotif
+    ports:
+      - "8090:8090"
+    environment:
+      PORT: "8090"
+      EUREKA_ENABLED: "true"
+      EUREKA_SERVICE_URL: http://eureka-server:8761/eureka/
+      EUREKA_APP_NAME: TIKNOTIF-SERVICE
+      EUREKA_IP: tiknotif
+      EUREKA_HOSTNAME: tiknotif
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+
+  front:
+    build:
+      context: .
+      dockerfile: Front/Dockerfile
+    image: ${DOCKER_HUB_USER:-ticketflowlocal}/ticketflow-front:${IMAGE_TAG:-1.0}
+    container_name: ticketflow-front
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.docker
+        required: false
+    environment:
+      PORT: "3000"
+      API_PROXY_TARGET: http://gateway:8888
+      KEYCLOAK_URL: http://host.docker.internal:8180
+      KEYCLOAK_REALM: JobBoardKeycloack
+      KEYCLOAK_CLIENT_ID: gateway
+    depends_on:
+      - gateway
